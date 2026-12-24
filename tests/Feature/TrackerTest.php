@@ -184,7 +184,7 @@ class TrackerTest extends TestCase
 
     private function seller(): User
     {
-        return User::create(['name' => 'Seller', 'phone' => '9000000000', 'password' => 'Long-pass-1', 'is_super' => true, 'reports' => false]);
+        return User::create(['name' => 'Seller', 'phone' => 'superadmin', 'password' => 'Long-pass-1', 'is_super' => true, 'reports' => false]);
     }
 
     public function test_companies_never_see_each_other(): void
@@ -293,6 +293,18 @@ class TrackerTest extends TestCase
         $this->get('/billing')->assertOk();
         Tenant::set(null);
         $this->actingAs($this->boss)->get("/receipts/$p->order_id")->assertNotFound();
+    }
+
+    public function test_seller_logs_in_with_an_id(): void
+    {
+        $this->artisan('app:seller', ['name' => 'Owner'])->assertSuccessful();
+        $seller = User::where('phone', 'superadmin')->firstOrFail();
+        $this->assertTrue($seller->is_super && $seller->company_id === null);
+        $seller->update(['password' => 'Long-pass-1']);
+        $this->get('/seller-login')->assertSee('Login ID');
+        $this->post('/login', ['phone' => 'SuperAdmin', 'password' => 'nope'])->assertSessionHasErrors('phone');
+        $this->post('/login', ['phone' => 'SuperAdmin', 'password' => 'Long-pass-1'])->assertRedirect('/');
+        $this->get('/seller')->assertOk();
     }
 
     public function test_free_price_and_switched_off_company(): void

@@ -23,6 +23,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [PublicController::class, 'signUp'])->middleware('throttle:10,60');
     Route::get('/login', [LoginController::class, 'show'])->name('login');
     Route::post('/login', [LoginController::class, 'login']);
+    Route::view('/seller-login', 'login', ['seller' => true])->name('seller.login');
 });
 
 Route::middleware('auth')->group(function () {

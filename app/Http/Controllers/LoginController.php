@@ -18,7 +18,8 @@ class LoginController extends Controller
     public function login(Request $request)
     {
         $request->validate(['phone' => 'required|string|max:20', 'password' => 'required|string|max:100'], ['phone.required' => 'Enter your mobile number.', 'password.required' => 'Enter your PIN.']);
-        $phone = User::cleanPhone($request->phone);
+        // Company people log in with a mobile number, the seller with a short login ID.
+        $phone = preg_match('/^[a-z]/i', trim($request->phone)) ? mb_substr(strtolower(trim($request->phone)), 0, 20) : User::cleanPhone($request->phone);
 
         // PINs are short, so guessing is slowed down per number as well as per device.
         $keys = ["login:phone:$phone" => 8, 'login:ip:'.$request->ip() => 40];
@@ -32,7 +33,7 @@ class LoginController extends Controller
             foreach (array_keys($keys) as $key) {
                 RateLimiter::hit($key, 900);
             }
-            throw ValidationException::withMessages(['phone' => 'That number and PIN don’t match. Please check both.']);
+            throw ValidationException::withMessages(['phone' => 'That login and PIN don’t match. Please check both.']);
         }
         RateLimiter::clear("login:phone:$phone");
         $request->session()->regenerate();

@@ -26,7 +26,7 @@ class DatabaseSeeder extends Seeder
 
             return;
         }
-        User::create(['name' => 'Demo Seller', 'phone' => '9000000000', 'password' => '123456', 'is_super' => true, 'reports' => false]);
+        User::create(['name' => 'Demo Seller', 'phone' => 'superadmin', 'password' => '123456', 'is_super' => true, 'reports' => false]);
         Platform::put('legal_name', 'Demo Software');
         Platform::put('email', 'help@example.com');
         Platform::put('address', '12 Demo Road, Ajmer, Rajasthan 305001');

@@ -22,13 +22,13 @@ php artisan serve
 php artisan test
 ```
 
-Demo logins (local only), PIN `123456`: seller 9000000000, admin 9000000001, staff 9000000002.
+Demo logins (local only), PIN `123456`: seller `superadmin` at `/seller-login`, admin 9000000001, staff 9000000002.
 
 ## Live site
 
 Server needs PHP 8.3 and MySQL. Copy `.env.production.example` to `.env`, fill it in, then run `bash deploy.sh`.
 
-- First seller login, or a new password for the seller: `php artisan app:seller "Name" 9876543210`
+- First seller login, or a new password for the seller: `php artisan app:seller "Name"` (then log in at `/seller-login`)
 - Push to `main` deploys by itself once these repository secrets exist: `SSH_HOST`, `SSH_PORT`, `SSH_USERNAME`, `SSH_PASSWORD`, `DEPLOY_PATH`.
 
 ## Payments
