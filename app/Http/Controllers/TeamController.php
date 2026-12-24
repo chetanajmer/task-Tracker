@@ -9,6 +9,8 @@ use App\Models\Task;
 use App\Models\User;
 use App\Support\DayBook;
 use App\Support\Days;
+use App\Support\Notify;
+use App\Support\ShareText;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -50,16 +52,13 @@ class TeamController extends Controller
     /** The day's reports as plain text, ready for a WhatsApp group. */
     private function shareText(string $day, Collection $rows, int $in): string
     {
-        $mark = ['done' => '✅', 'doing' => '🔸', 'todo' => '▫️', 'stuck' => '⛔'];
         $text = '*'.auth()->user()->company->name.', '.Days::show($day, 'D j M')."*\n$in reports in\n";
         foreach ($rows->filter(fn ($r) => $r->tasks->isNotEmpty() || $r->state === 'leave') as $r) {
             $text .= "\n*{$r->user->name}* ".($r->state === 'leave' ? '(on leave)' : '('.$r->tasks->where('status', 'done')->count().'/'.$r->tasks->count().' done)')."\n";
-            foreach ($r->tasks as $t) {
-                $text .= $mark[$t->status].' '.$t->title.($t->site ? " ({$t->site->name})" : '')."\n";
-            }
+            $text .= ShareText::tasks($r->tasks);
         }
 
-        return mb_strlen($text) > 3000 ? mb_substr($text, 0, 3000)."\n…" : $text;
+        return ShareText::link($text);
     }
 
     public function week(Request $request)
@@ -101,6 +100,12 @@ class TeamController extends Controller
             $report->update(['seen_at' => $report->seen_at ?? now()]);
         } else {
             $report->update(['seen_at' => null]); // bring it back to the manager's attention
+        }
+
+        if ($report->user_id !== $me->id) {
+            Notify::send(collect([$report->user]), "Reply from {$me->firstName()}", $data['body'], $report->day === Days::today() ? '/my-day' : '/my-reports');
+        } else {
+            Notify::send(User::where('is_admin', true)->where('id', '!=', $me->id)->get(), "Reply from {$me->firstName()}", $data['body'], "/team?d=$report->day#p$me->id");
         }
 
         return back()->with('ok', 'Message sent.');

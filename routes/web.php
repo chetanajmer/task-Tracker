@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AlertController;
 use App\Http\Controllers\BillingController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\MyDayController;
@@ -68,10 +69,15 @@ Route::middleware('auth')->group(function () {
         Route::post('/tasks/{task}', [TaskController::class, 'update'])->name('tasks.update');
         Route::delete('/tasks/{task}', [TaskController::class, 'destroy'])->name('tasks.destroy');
         Route::get('/photos/{photo}/{size}', [TaskController::class, 'photo'])->whereIn('size', ['full', 'thumb'])->name('photo');
+        Route::get('/alerts', [AlertController::class, 'index'])->name('alerts');
+        Route::get('/alerts/new', [AlertController::class, 'fresh'])->name('alerts.new');
+        Route::post('/alerts/device', [AlertController::class, 'device'])->middleware('throttle:20,1')->name('alerts.device');
+        Route::post('/alerts/test', [AlertController::class, 'test'])->middleware('throttle:6,1')->name('alerts.test');
         Route::post('/reports/{report}/comments', [TeamController::class, 'comment'])->name('comment');
 
         Route::middleware('admin')->group(function () {
             Route::get('/team', [TeamController::class, 'day'])->name('team');
+            Route::post('/alerts', [AlertController::class, 'send'])->middleware('throttle:30,1')->name('alerts.send');
             Route::get('/week', [TeamController::class, 'week'])->name('week');
             Route::get('/export', [TeamController::class, 'export'])->name('export');
             Route::post('/reports/{report}/seen', [TeamController::class, 'seen'])->name('seen');

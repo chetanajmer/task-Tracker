@@ -32,9 +32,9 @@
     <h2>Law</h2><p>Indian law applies. Disputes go to the courts where our business address, shown on the <a href="{{ route('contact') }}">contact page</a>, is located.</p>
 @elseif ($page === 'privacy')
     <p>This explains what {{ $who }} collects through {{ $app }} and why.</p>
-    <h2>What we keep</h2><p>Names, mobile numbers and roles of the people in a company. The tasks, sites, notes, photos, leave and reports they enter. Payment records such as amount, date and order number. Location data hidden inside uploaded photos is removed.</p>
+    <h2>What we keep</h2><p>Names, mobile numbers and roles of the people in a company. The tasks, sites, notes, photos, leave and reports they enter. Payment records such as amount, date and order number. Location data hidden inside uploaded photos is removed. If someone turns on notifications, we keep the address their browser gives us for that device until they log out.</p>
     <h2>How it is used</h2><p>Only to run the service, take payments and help you when you ask. We don’t sell data or show ads.</p>
-    <h2>Who can see it</h2><p>A person sees their own work. Managers of the same company see their team’s work. Other companies can’t see any of it. Payments are processed by Cashfree Payments, which receives the payer’s name and mobile number.</p>
+    <h2>Who can see it</h2><p>A person sees their own work. Managers of the same company see their team’s work. Other companies can’t see any of it. Payments are processed by Cashfree Payments, which receives the payer’s name and mobile number. Notifications travel encrypted through the browser maker’s service, such as Google, Apple or Mozilla.</p>
     <h2>Safety</h2><p>Connections are encrypted and PINs are stored so that they can’t be read back. Photos open only for people who are allowed to see them.</p>
     <h2>Cookies</h2><p>We use only the cookies that keep you logged in and protect forms.</p>
     <h2>Deleting data</h2><p>Staff can ask their company’s admin. Companies can write to us{{ $mail ? " at $mail" : '' }} to have their account and data deleted.</p>

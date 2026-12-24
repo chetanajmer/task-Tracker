@@ -7,6 +7,7 @@ use App\Models\Task;
 use App\Models\User;
 use App\Support\DayBook;
 use App\Support\Days;
+use App\Support\Notify;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -26,6 +27,11 @@ class TaskController extends Controller
         $for = $me->is_admin && ! empty($data['user_id']) ? User::findOrFail($data['user_id']) : $me;
         abort_unless($for->is($me) ? DayBook::canEdit($me, $data['day']) : $data['day'] >= Days::today(), 403);
         Task::create(['user_id' => $for->id, 'created_by' => $me->id, 'site_id' => $data['site_id'] ?? null, 'day' => $data['day'], 'title' => $data['title'], 'note' => $data['note'] ?? null]);
+
+        if (! $for->is($me)) {
+            $when = $data['day'] === Days::today() ? '' : ' ('.Days::show($data['day']).')';
+            Notify::send(collect([$for]), "New task from {$me->firstName()}", $data['title'].$when, '/my-day');
+        }
 
         return back()->with($for->is($me) ? [] : ['ok' => "Task given to {$for->firstName()}."]);
     }

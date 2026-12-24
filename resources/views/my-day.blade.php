@@ -30,7 +30,7 @@
 @foreach ($tasks->concat($ahead) as $t)@include('partials.task-sheet')@endforeach
 
 @unless ($report->on_leave)
-<div class="dock">@if ($report->sent_at)<button class="btn ghost" data-open="send">Change note or tomorrow’s plan</button>@else<button class="btn" data-open="send"><x-icon n="send" />{{ $late ? 'Send this report' : 'Send today’s report' }}</button>@endif</div>
+<div class="dock">@if ($report->sent_at)<a class="btn" target="_blank" rel="noopener" href="{{ \App\Support\ShareText::mine(auth()->user(), $report, $tasks, $ahead) }}"><x-icon n="wa" />Share on WhatsApp</a><button class="btn ghost" data-open="send">Edit note</button>@else<button class="btn" data-open="send"><x-icon n="send" />{{ $late ? 'Send this report' : 'Send today’s report' }}</button>@endif</div>
 @if (! $report->sent_at && ! $late)<form method="post" action="{{ route('my-day.leave') }}" data-live data-ask="Mark today as leave?" class="center">@csrf<button class="btn plain">I’m on leave today</button></form>@endif
 <dialog class="sheet" id="send" aria-label="Send report"><form method="post" action="{{ route('my-day.send') }}" data-live class="stack">@csrf<input type="hidden" name="day" value="{{ $day }}">
     <div class="grab"><h2>{{ $report->sent_at ? 'Your report' : 'Send your report' }}</h2><button type="button" class="btn icon ghost" data-close aria-label="Close"><x-icon n="x" /></button></div>

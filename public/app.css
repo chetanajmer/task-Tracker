@@ -74,3 +74,10 @@ dialog.photo{border:0;padding:0;background:none;margin:auto;max-width:96vw;max-h
 .btn:disabled{opacity:.5;cursor:default}.money p+p{color:#cfe3dc;margin-top:6px}.search{margin:14px 0}.blocks{display:grid;gap:14px}
 .receipt header{display:flex;justify-content:space-between;align-items:start;margin-bottom:14px}.receipt dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;border-block:1px solid var(--line);padding:14px 0;margin-bottom:14px}.receipt dt{color:var(--soft)}
 @media print{.nav,.noprint{display:none!important}body{padding:0!important;background:#fff}.card{box-shadow:none}}
+
+/* notifications */
+.nav a{position:relative}.dot{position:absolute;top:2px;left:calc(50% + 5px);min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#c9412a;color:#fff;font:700 12px/19px Onest,sans-serif;text-align:center;animation:pulse 1s infinite alternate}.dot[hidden]{display:none}@keyframes pulse{to{transform:scale(1.18);background:#f0603f}}
+.ringer{position:fixed;z-index:70;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));max-width:520px;margin:auto;display:flex;align-items:center;gap:8px;padding:12px 8px 12px 16px;border-radius:18px;background:#0d3b30;color:#fff;box-shadow:0 14px 40px #0006;animation:drop .3s,flash .9s infinite alternate}.ringer a{flex:1;text-decoration:none}.ringer b{display:block;font-size:17px}.ringer .btn{background:none;font-size:26px}@keyframes flash{to{background:#b8321f}}
+.ask .grab{margin-bottom:10px}.ask .plain{width:100%;margin-top:6px}[data-push-state][hidden]{display:none}[data-push-state] ol{padding-left:20px}.onrow{display:flex;justify-content:space-between;align-items:center;gap:12px}.onrow form{flex:none}.pushbox{margin-bottom:14px}.msg{display:block;color:#33443d}.rowline.new{box-shadow:inset 4px 0 0 var(--green);background:var(--green2)}.chips.wrap{flex-wrap:wrap;margin:0;padding:0}.acts{flex-wrap:wrap}
+@media(max-width:560px){.acts .btn{flex:1 1 40%}.nav a{font-size:12px}}
+.dock{display:flex;gap:8px}.dock .btn{flex:1}.dock .btn+.btn{flex:none;width:auto}.report footer .seen{text-decoration:none}

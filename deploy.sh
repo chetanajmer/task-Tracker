@@ -30,6 +30,7 @@ grep -q '^APP_KEY=base64:' .env || php artisan key:generate --force
 
 php artisan down --retry=15 || true
 php artisan migrate --force
+php artisan app:push-keys
 php artisan optimize:clear
 php artisan optimize
 php artisan up

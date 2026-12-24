@@ -29,6 +29,7 @@ Demo logins (local only), PIN `123456`: seller `superadmin` at `/seller-login`, 
 Server needs PHP 8.3 and MySQL. Copy `.env.production.example` to `.env`, fill it in, then run `bash deploy.sh`.
 
 - First seller login, or a new password for the seller: `php artisan app:seller "Name"` (then log in at `/seller-login`)
+- Browser notifications need keys, which `deploy.sh` makes once (`php artisan app:push-keys`). Never replace them: every phone would have to allow notifications again.
 - Demo companies for testing: `php artisan app:demo` (new ones each time), `php artisan app:demo --remove`
 - Push to `main` deploys by itself once these repository secrets exist: `SSH_HOST`, `SSH_PORT`, `SSH_USERNAME`, `SSH_PASSWORD`, `DEPLOY_PATH`.
 

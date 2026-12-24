@@ -2,8 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\Alert;
 use App\Models\Comment;
 use App\Models\Company;
+use App\Models\Device;
 use App\Models\Payment;
 use App\Models\Photo;
 use App\Models\Report;
@@ -97,7 +99,8 @@ class TrackerTest extends TestCase
         $this->post("/tasks/$task->id", ['status' => 'done']);
         $this->post('/my-day/send', ['day' => '2026-12-21', 'note' => 'All good', 'plan' => "Call vendor\n\nVisit site"])->assertRedirect('/my-day');
         $this->assertSame(['Call vendor', 'Visit site'], Task::where('day', '2026-12-22')->pluck('title')->all());
-        $this->get('/my-day')->assertSee('Report sent at 10:00 am')->assertSee('Call vendor');
+        $this->get('/my-day')->assertSee('Report sent at 10:00 am')->assertSee('Share on WhatsApp')->assertSee(rawurlencode('✅ Kitchen layout'))->assertSee(rawurlencode('• Call vendor'))->assertSee('Call vendor');
+        $this->get('/my-reports')->assertSee('https://wa.me/?text=', false);
         $this->actingAs($this->boss)->get('/team')->assertSee('Kitchen layout')->assertSee('All good')->assertSeeInOrder(['1</b> of 2', 'reports in'], false);
         $report = Report::where('user_id', $this->neha->id)->first();
         $this->post("/reports/$report->id/comments", ['body' => 'Nice work']);
@@ -324,6 +327,41 @@ class TrackerTest extends TestCase
         $this->assertSame(1, Task::count());
         $this->assertSame(0, Photo::count());
         $this->assertSame([], Storage::disk('local')->allFiles());
+    }
+
+    public function test_manager_notifies_the_right_people_only(): void
+    {
+        $other = Company::create(['name' => 'Rival', 'ends_at' => '2027-01-31']);
+        $rival = User::create(['company_id' => $other->id, 'name' => 'Rival', 'phone' => '9111111111', 'password' => '482913']);
+        $this->actingAs($this->neha)->post('/alerts', ['to' => 'all', 'body' => 'x'])->assertForbidden();
+        $this->post('/my-day/send', ['day' => '2026-12-21', 'note' => 'done']);
+
+        $this->actingAs($this->boss)->post('/alerts', ['to' => 'waiting', 'body' => 'Send your report'])->assertSessionHas('ok');
+        $this->assertSame([$this->imran->id], Alert::pluck('user_id')->all());
+        $this->post('/alerts', ['to' => 'all', 'body' => 'Meeting now']);
+        $this->assertSame(3, Alert::count());
+        $this->post('/alerts', ['to' => (string) $rival->id, 'body' => 'x'])->assertSessionHasErrors('to');
+        $this->post('/tasks', ['title' => 'Measure doors', 'day' => '2026-12-21', 'user_id' => $this->neha->id]);
+
+        $this->actingAs($this->neha)->get('/alerts/new')->assertJson(['unread' => 2, 'last' => ['title' => 'New task from Boss', 'body' => 'Measure doors']]);
+        $this->get('/alerts')->assertOk()->assertSee('Meeting now')->assertDontSee('Send your report');
+        $this->get('/alerts/new')->assertJson(['unread' => 0]);
+        Tenant::set(null);
+        $this->actingAs($rival)->get('/alerts/new')->assertJson(['unread' => 0, 'last' => null]);
+    }
+
+    public function test_device_belongs_to_whoever_is_logged_in_and_goes_on_logout(): void
+    {
+        $sub = ['endpoint' => 'https://fcm.googleapis.com/fcm/send/abc', 'p256dh' => str_repeat('B', 87), 'auth' => str_repeat('a', 22)];
+        $this->actingAs($this->neha);
+        foreach (['http://fcm.googleapis.com/x', 'https://127.0.0.1/x', 'https://evil.com/fcm.googleapis.com', 'https://fcm.googleapis.com.evil.com/x', 'https://fcm.googleapis.com:8080/x'] as $bad) {
+            $this->postJson('/alerts/device', ['endpoint' => $bad] + $sub)->assertUnprocessable();
+        }
+        $this->postJson('/alerts/device', $sub)->assertOk();
+        $this->actingAs($this->imran)->postJson('/alerts/device', $sub)->assertOk();
+        $this->assertSame([$this->imran->id], Device::pluck('user_id')->all());
+        $this->post('/logout');
+        $this->assertSame(0, Device::count());
     }
 
     public function test_free_price_and_switched_off_company(): void

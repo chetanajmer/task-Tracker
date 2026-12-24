@@ -16,5 +16,6 @@
     @if ($r->tasks->isNotEmpty())<x-shades :tasks="$r->tasks" /><ul class="lines">@foreach ($r->tasks->sortBy(fn ($t) => ['stuck' => 0, 'done' => 1, 'doing' => 2, 'todo' => 3][$t->status]) as $t)@include('partials.task-line')@endforeach</ul>@endif
     @if ($rep?->note)<p class="daynote">{{ $rep->note }}</p>@endif
     @if ($rep && ($rep->sent_at || $rep->comments->isNotEmpty()))<footer>@include('partials.comments', ['report' => $rep])
-        @if ($manage ?? false)<form method="post" action="{{ route('seen', $rep) }}" data-live>@csrf<button class="seen {{ $rep->seen_at ? 'on' : '' }}" aria-pressed="{{ $rep->seen_at ? 'true' : 'false' }}"><x-icon n="check" />{{ $rep->seen_at ? 'Seen' : 'Mark as seen' }}</button></form>@elseif ($rep->seen_at)<span class="seen on"><x-icon n="check" />Seen</span>@endif</footer>@endif
+        @if ($manage ?? false)<form method="post" action="{{ route('seen', $rep) }}" data-live>@csrf<button class="seen {{ $rep->seen_at ? 'on' : '' }}" aria-pressed="{{ $rep->seen_at ? 'true' : 'false' }}"><x-icon n="check" />{{ $rep->seen_at ? 'Seen' : 'Mark as seen' }}</button></form>@else<a class="seen" target="_blank" rel="noopener" href="{{ \App\Support\ShareText::mine($r->user, $rep, $r->tasks) }}"><x-icon n="wa" />Share</a>@endif
+        @if (! ($manage ?? false) && $rep->seen_at)<span class="seen on"><x-icon n="check" />Seen</span>@endif</footer>@endif
 </article>

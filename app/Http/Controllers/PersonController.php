@@ -33,7 +33,7 @@ class PersonController extends Controller
 
     public function index()
     {
-        return view('people', ['people' => User::orderByDesc('active')->orderBy('name')->get()]);
+        return view('people', ['people' => User::withCount('devices')->orderByDesc('active')->orderBy('name')->get()]);
     }
 
     public function show(Request $request, User $user)
@@ -91,6 +91,7 @@ class PersonController extends Controller
     private static function signOut(User $user): void
     {
         $user->forceFill(['remember_token' => null])->save();
+        $user->devices()->delete();
         if (config('session.driver') === 'database' && ! $user->is(auth()->user())) {
             DB::table('sessions')->where('user_id', $user->id)->delete();
         }

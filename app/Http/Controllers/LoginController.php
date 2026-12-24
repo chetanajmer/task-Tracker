@@ -43,6 +43,9 @@ class LoginController extends Controller
 
     public function logout(Request $request)
     {
+        if ($device = $request->session()->get('device')) { // this phone must not ring for someone who has left it
+            $request->user()->devices()->where('hash', $device)->delete();
+        }
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

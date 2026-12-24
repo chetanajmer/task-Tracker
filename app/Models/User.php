@@ -26,6 +26,11 @@ class User extends Authenticatable
         return $this->hasMany(Task::class);
     }
 
+    public function devices(): HasMany
+    {
+        return $this->hasMany(Device::class);
+    }
+
     public function dayReports(): HasMany
     {
         return $this->hasMany(Report::class);

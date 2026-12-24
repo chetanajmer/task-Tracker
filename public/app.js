@@ -13,7 +13,7 @@
     const open = [...document.querySelectorAll('details[open][id]')].map((d) => d.id);
     live().replaceWith(next); document.title = page.title;
     open.forEach((id) => { const d = document.getElementById(id); if (d && !d.classList.contains('answer')) d.open = true; });
-    ready(); return true;
+    ready(); document.dispatchEvent(new Event('swapped')); return true;
   }
 
   // Phone photos are large; shrink them first so they upload quickly on mobile data.
