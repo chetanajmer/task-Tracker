@@ -307,6 +307,25 @@ class TrackerTest extends TestCase
         $this->get('/seller')->assertOk();
     }
 
+    public function test_demo_data_can_be_made_again_and_removed_without_touching_real_companies(): void
+    {
+        Storage::fake('local');
+        $this->add($this->neha, 'Real work');
+        Tenant::set(null);
+        $real = Company::create(['name' => 'Demo Interiors']); // a real company that happens to have the same name
+        $this->artisan('app:demo')->assertSuccessful();
+        $this->artisan('app:demo')->assertSuccessful();
+        $this->assertSame(4, Company::count());
+        $this->assertSame(9, User::where('phone', 'like', '600000000%')->count());
+        $this->actingAs(User::where('phone', '6000000001')->first())->get('/team')->assertOk()->assertSee('Stuck, needs you')->assertDontSee('Real work');
+        $this->artisan('app:demo', ['--remove' => true])->assertSuccessful();
+        $this->assertSame(['Demo Interiors', 'Studio One'], Company::orderBy('name')->pluck('name')->all());
+        $this->assertNotNull($real->fresh());
+        $this->assertSame(1, Task::count());
+        $this->assertSame(0, Photo::count());
+        $this->assertSame([], Storage::disk('local')->allFiles());
+    }
+
     public function test_free_price_and_switched_off_company(): void
     {
         $this->company->update(['price' => 0, 'ends_at' => null]);
