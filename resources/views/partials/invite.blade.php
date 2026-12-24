@@ -1,0 +1,1 @@
+@if ($i = session('invite'))<section class="card pad invite"><h2>{{ $i['name'] }}’s login</h2><p class="muted">The PIN is shown only once. Send it now.</p><p class="pin"><span>Mobile<b>{{ $i['phone'] }}</b></span><span>PIN<b>{{ $i['pin'] }}</b></span></p><a class="btn wa" target="_blank" rel="noopener" href="{{ $i['link'] }}"><x-icon n="wa" />Send on WhatsApp</a></section>@endif

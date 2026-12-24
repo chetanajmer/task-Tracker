@@ -1,0 +1,32 @@
+name: Deploy to Hostinger
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      READY: ${{ secrets.SSH_HOST != '' && secrets.DEPLOY_PATH != '' }}
+    steps:
+      - name: Explain what is missing
+        if: env.READY != 'true'
+        run: echo "::warning::Not deployed. Add SSH_HOST, SSH_PORT, SSH_USERNAME, SSH_PASSWORD and DEPLOY_PATH under Settings, Secrets and variables, Actions."
+
+      - name: Run deploy.sh on the server over SSH
+        if: env.READY == 'true'
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          port: ${{ secrets.SSH_PORT }}
+          username: ${{ secrets.SSH_USERNAME }}
+          password: ${{ secrets.SSH_PASSWORD }}
+          script: |
+            cd "${{ secrets.DEPLOY_PATH }}"
+            bash deploy.sh
